@@ -75,6 +75,7 @@ if (!data.itStaff.some(s => s.name === 'Vasco Rosa')) {
 
 // Migration: maintain the current Porto and Braga rosters.
 const portoTeam = [
+  /*left*/ 'Fernando Costa',
   'Leonardo Ribeiro',
   'Cláudio Santos',
   'Márcio Sena',

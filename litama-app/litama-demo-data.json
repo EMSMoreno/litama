@@ -7428,15 +7428,6 @@
     },
     {
       "id": 4,
-      "name": "Pedro Almeida",
-      "site": "Lisbon",
-      "status": "trainee",
-      "reason": "(trainee)",
-      "role": "technician",
-      "updated_at": "2026-08-23T08:04:09.931Z"
-    },
-    {
-      "id": 5,
       "name": "Ruben Quintino",
       "site": "Lisbon",
       "status": "online",
@@ -7445,7 +7436,7 @@
       "updated_at": "2026-08-23T15:34:50.846Z"
     },
     {
-      "id": 6,
+      "id": 5,
       "name": "Vasco Rosa",
       "site": "Lisbon",
       "status": "online",
@@ -7454,7 +7445,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 7,
+      "id": 6,
       "name": "Leonardo Ribeiro",
       "site": "Porto",
       "status": "online",
@@ -7463,7 +7454,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 8,
+      "id": 7,
       "name": "António Cruz",
       "site": "Porto",
       "status": "online",
@@ -7472,7 +7463,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 9,
+      "id": 8,
       "name": "Fernando Costa",
       "site": "Porto",
       "status": "online",
@@ -7481,7 +7472,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 10,
+      "id": 9,
       "name": "Andre Gonçalves",
       "site": "Porto",
       "status": "online",
@@ -7490,7 +7481,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 11,
+      "id": 10,
       "name": "Márcio Sena",
       "site": "Braga",
       "status": "online",
@@ -7499,7 +7490,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 12,
+      "id": 11,
       "name": "Gonçalo Azevedo",
       "site": "Braga",
       "status": "online",
@@ -7508,7 +7499,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 13,
+      "id": 12,
       "name": "Cláudio Santos",
       "site": "Braga",
       "status": "online",
@@ -7517,7 +7508,7 @@
       "updated_at": "2026-08-23T08:04:09.931Z"
     },
     {
-      "id": 14,
+      "id": 13,
       "name": "Pedro Lopes",
       "site": "Braga",
       "status": "online",

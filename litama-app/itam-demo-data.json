@@ -5294,6 +5294,16 @@
     },
     {
       "id": 7,
+      "name": "Fernando Costa",
+      "site": "Porto",
+      "status": "online",
+      "reason": "",
+      "role": "IT Team Lead",
+      "updated_at": "2026-09-10T19:57:44.338Z",
+      "job_title": "IT Team Lead"
+    },
+    {
+      "id": 8,
       "name": "Leonardo Ribeiro",
       "site": "Porto",
       "status": "online",
@@ -5302,7 +5312,7 @@
       "updated_at": "2026-09-10T19:57:44.338Z"
     },
     {
-      "id": 10,
+      "id": 9,
       "name": "André Gonçalves",
       "site": "Braga",
       "status": "online",
@@ -5311,7 +5321,7 @@
       "updated_at": "2026-09-10T19:57:44.338Z"
     },
     {
-      "id": 11,
+      "id": 10,
       "name": "Márcio Sena",
       "site": "Porto",
       "status": "online",
@@ -5320,7 +5330,7 @@
       "updated_at": "2026-09-10T19:57:44.338Z"
     },
     {
-      "id": 13,
+      "id": 11,
       "name": "Cláudio Santos",
       "site": "Porto",
       "status": "online",
@@ -5329,13 +5339,14 @@
       "updated_at": "2026-09-10T19:57:44.338Z"
     },
     {
-      "id": 14,
+      "id": 12,
       "name": "Pedro Lopes",
       "site": "Braga",
       "status": "online",
       "reason": "",
-      "role": "technician",
-      "updated_at": "2026-09-10T19:57:44.338Z"
+      "role": "IT Team Lead",
+      "updated_at": "2026-09-10T19:57:44.338Z",
+      "job_title": "IT Team Lead"
     },
     {
       "id": 15,
