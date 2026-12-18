@@ -572,7 +572,19 @@ document
         </select>
       </span></div>`;
 
-    let rowsHtml = `
+    const photoHtml = `
+    <div class="profile-photo-wrap">
+      <img id="profile-photo-preview" class="profile-photo" src="${me.photo || ""}" alt="" style="${me.photo ? "" : "display:none;"}" />
+      <div id="profile-photo-placeholder" class="profile-photo profile-photo-empty" style="${me.photo ? "display:none;" : ""}">No photo</div>
+      <label class="btn-secondary profile-photo-btn">
+        Upload photo
+        <input type="file" id="profile-photo-input" accept="image/*" style="display:none;" />
+      </label>
+    </div>`;
+
+    let rowsHtml =
+      photoHtml +
+      `
     <div class="profile-row"><span class="label">Name</span><span class="value"><input type="text" id="profile-name-input" value="${me.name}" style="text-align:right; background:var(--panel-alt); border:1px solid var(--border); color:var(--text); border-radius:5px; padding:4px 8px; font-size:13px;" /></span></div>
     ${siteFieldHtml}
     <div class="profile-row"><span class="label">Job Title</span><span class="value">${me.job_title || "?"} <span style="font-size:10px; color:var(--text-dim);">(set by Vasco)</span></span></div>
@@ -624,6 +636,48 @@ document
 
     document.getElementById("profile-modal-body").innerHTML = rowsHtml;
 
+    //IT Profile Picture
+    let newPhoto = null;
+    const photoInput = document.getElementById("profile-photo-input");
+    if (photoInput) {
+      photoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const s = Math.min(img.width, img.height); // centered
+            canvas
+              .getContext("2d")
+              .drawImage(
+                img,
+                (img.width - s) / 2,
+                (img.height - s) / 2,
+                s,
+                s,
+                0,
+                0,
+                size,
+                size,
+              );
+            newPhoto = canvas.toDataURL("image/jpeg", 0.85);
+            const prev = document.getElementById("profile-photo-preview");
+            prev.src = newPhoto;
+            prev.style.display = "";
+            document.getElementById("profile-photo-placeholder").style.display =
+              "none";
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     const profileSaveBtn = document.getElementById("profile-save-btn");
     if (profileSaveBtn) {
       profileSaveBtn.addEventListener("click", async () => {
@@ -631,6 +685,7 @@ document
         const siteSelect = document.getElementById("profile-site-select");
         const payload = { name: nameInput.value.trim() };
         if (siteSelect) payload.site = siteSelect.value;
+        if (newPhoto) payload.photo = newPhoto;
         if (!payload.name) {
           await showConfirmModal("Name cannot be blank.", { alertOnly: true });
           return;
