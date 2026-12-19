@@ -79,6 +79,14 @@ body {
   animation: pulse 1s infinite;
 }
 
+.dot.left {
+  background: #e5484d;
+}
+.staff-row:has(.dot.left) .staff-avatar {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
 @keyframes pulse {
   0%,
   100% {
@@ -866,6 +874,26 @@ main {
   padding: 5px 8px;
   border-radius: 5px;
   font-size: 12px;
+}
+
+.staff-avatar {
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  margin: 0 10px;
+}
+.staff-avatar-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--panel-alt);
 }
 
 @media (max-width: 1300px) {

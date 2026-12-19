@@ -23,6 +23,9 @@ const KANBAN_DEFAULT_COLORS = {
 // IT staff who can also bulk-delete records — displayed as Team Leaders of their site.
 const TEAM_LEADER_NAMES = ["Ruben Quintino", "Fernando Costa", "Pedro Lopes"];
 
+// IT Admins that can change or left IT employees
+const STATUS_ADMIN_NAMES = ["Vasco Rosa", "António Garcia"];
+
 // --- theme toggle ---
 const themeBtn = document.getElementById("theme-toggle-btn");
 function applyTheme(theme) {
@@ -503,11 +506,10 @@ function renderLoginBar() {
   loginSelect.innerHTML =
     `<option value="" disabled ${previousSelection ? "" : "selected"}>Select an IT Technician</option>` +
     lastStaff
+      .filter((s) => s.status !== "left")
       .map((s) => {
         const suffix =
-          s.role === "stakeholder"
-            ? ` (${s.department})`
-            : `${TEAM_LEADER_NAMES.includes(s.name) ? " - Team Leader " + s.site : ""} (${s.site})`;
+          s.role === "stakeholder" ? ` (${s.department})` : ` (${s.site})`;
         return `<option value="${s.id}">${s.name}${suffix}</option>`;
       })
       .join("");
@@ -527,11 +529,13 @@ function renderLoginBar() {
     loginNameLabel.textContent = `Logged in as: ${me.name}${me.role === "manager" ? " (Manager — view only)" : ""}`;
     loginStatusDot.className =
       "dot" +
-      (me.status === "trainee"
-        ? " trainee"
-        : me.status === "offline"
-          ? " offline"
-          : "");
+      (me.status === "left"
+        ? " left"
+        : me.status === "trainee"
+          ? " trainee"
+          : me.status === "offline"
+            ? " offline"
+            : "");
   } else {
     loggedOutEl.style.display = "block";
     loggedInEl.style.display = "none";
@@ -796,6 +800,33 @@ function renderItTeamPanel() {
     });
   });
 
+  document.querySelectorAll(".mark-left-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const confirmed = await showConfirmModal(
+        `Mark ${btn.dataset.name} as having left the company?`,
+        { title: "Left the company" },
+      );
+      if (!confirmed) return;
+      await fetch(`${API}/api/staff/${btn.dataset.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "left", reason: "" }),
+      });
+      await refreshTables();
+    });
+  });
+
+  document.querySelectorAll(".reactivate-staff-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await fetch(`${API}/api/staff/${btn.dataset.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "online" }),
+      });
+      await refreshTables();
+    });
+  });
+
   document.querySelectorAll(".job-title-save-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const select = document.getElementById(
@@ -859,27 +890,42 @@ function renderItTeamPanel() {
   }
 }
 
+function staffAvatarHtml(s) {
+  if (s.photo)
+    return `<img class="staff-avatar" width="72" height="72" src="${s.photo}" alt="" />`;
+  const initials = (s.name || "?")
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  return `<div class="staff-avatar staff-avatar-empty">${initials}</div>`;
+}
+
 function renderStaffRow(s, isSelf) {
   const viewer = lastStaff.find((x) => x.id === getLoggedInStaffId());
   const canRemove = viewer && viewer.role === "manager" && s.id !== viewer.id;
+  const canSetLeft =
+    viewer && STATUS_ADMIN_NAMES.includes(viewer.name) && s.id !== viewer.id;
   const canEditTitle = viewer && viewer.role === "manager";
   const dotClass =
-    s.status === "trainee"
-      ? "trainee"
-      : s.status === "offline"
-        ? "offline"
-        : "";
+    s.status === "left"
+      ? "left"
+      : s.status === "trainee"
+        ? "trainee"
+        : s.status === "offline"
+          ? "offline"
+          : "";
   const statusLabel =
     s.status === "trainee"
       ? ""
-      : `<span class="staff-status-label">${s.status}</span>`;
+      : s.status === "left"
+        ? `<span class="staff-status-label">left the company</span>`
+        : `<span class="staff-status-label">${s.status}</span>`;
   const roleBadge =
     s.role === "manager"
       ? `<span class="staff-status-label">manager · view only</span>`
       : "";
-  const teamLeaderBadge = TEAM_LEADER_NAMES.includes(s.name)
-    ? `<span class="staff-status-label"> - Team Leader ${s.site}</span>`
-    : "";
   const ticketCount = s.ticket_count ?? 0;
   const ticketBadge = `<span class="staff-status-label"> · ${ticketCount} closed</span>`;
   const jobTitleBadge = s.job_title
@@ -898,7 +944,7 @@ function renderStaffRow(s, isSelf) {
     : "";
 
   let reasonHtml;
-  if (s.status === "trainee") {
+  if (s.status === "trainee" || s.status === "left") {
     reasonHtml = "";
   } else if (isSelf) {
     reasonHtml = `
@@ -920,14 +966,20 @@ function renderStaffRow(s, isSelf) {
         ? `<div class="staff-reason">${s.reason || ""}</div>`
         : "";
   }
-
+  const leftBtnHtml = canSetLeft
+    ? s.status === "left"
+      ? `<button class="btn-icon reactivate-staff-btn" data-id="${s.id}" data-name="${s.name}" style="margin-top:6px;">Reactivate</button>`
+      : `<button class="btn-icon danger mark-left-btn" data-id="${s.id}" data-name="${s.name}" style="margin-top:6px;">Mark as left company</button>`
+    : "";
   return `
     <div class="staff-row">
       <span class="dot ${dotClass}"></span>
+      ${staffAvatarHtml(s)}
       <div class="staff-main">
-        <span class="staff-name staff-name-link" data-name="${s.name}">${s.status === "trainee" ? "(trainee) " : ""}${s.name}</span>${statusLabel}${roleBadge}${teamLeaderBadge}${jobTitleBadge}${s.role === "manager" ? "" : ticketBadge}
+        <span class="staff-name staff-name-link" data-name="${s.name}">${s.status === "trainee" ? "(trainee) " : ""}${s.name}</span>${statusLabel}${roleBadge}${jobTitleBadge}${s.role === "manager" ? "" : ticketBadge}
         ${reasonHtml}
         ${jobTitleEditorHtml}
+        ${leftBtnHtml}
         ${canRemove ? `<button class="btn-icon danger remove-staff-btn" data-id="${s.id}" data-name="${s.name}" style="margin-top:6px;">Remove from roster</button>` : ""}
       </div>
     </div>`;
