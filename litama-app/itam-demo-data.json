@@ -167,6 +167,20 @@
       "kanban_end_checked": false,
       "updated_at": "2026-09-30T14:12:11.184Z",
       "origin": "app"
+    },
+    {
+      "id": 471,
+      "workday_id": "WD098879453",
+      "name": "Susana Mendes",
+      "project": "Disney",
+      "team_leader": "Inês Ferreira",
+      "phone": "967780990",
+      "it_ticket": "INC000122333",
+      "kanban_stage": "Operations",
+      "kanban_stage_entered_at": "2026-12-19T18:32:38.032Z",
+      "kanban_end_checked": false,
+      "updated_at": "2026-12-19T18:32:38.032Z",
+      "origin": "app"
     }
   ],
   "assets": [
@@ -541,9 +555,81 @@
       "site": "Lisbon",
       "updated_at": "2026-09-30T14:11:10.247Z",
       "origin": "extension"
+    },
+    {
+      "id": 473,
+      "type": "pc",
+      "model": "HP 400 PRO DESK G9",
+      "serial_number": "8CCHJK901",
+      "status": "assigned",
+      "assigned_workday_id": "WD098879453",
+      "assigned_name": "Susana Mendes",
+      "site": "Lisbon",
+      "updated_at": "2026-12-19T18:32:38.034Z",
+      "origin": "extension"
+    },
+    {
+      "id": 475,
+      "type": "monitor",
+      "model": "HP E24 G3",
+      "serial_number": "CN302UI87",
+      "status": "assigned",
+      "assigned_workday_id": "WD098879453",
+      "assigned_name": "Susana Mendes",
+      "site": "Lisbon",
+      "updated_at": "2026-12-19T18:32:38.039Z",
+      "origin": "extension"
     }
   ],
   "history": [
+    {
+      "id": 477,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kit_delivered",
+      "detail": "IT Ticket: INC000122333 | Accessories: Webcam, Headset, Ethernet cable, Keyboard/mouse, Power/video cables | Notes: ?",
+      "actor": "Jesuivan da Silva Filipe",
+      "site": "Lisbon",
+      "it_ticket": "INC000122333",
+      "ticket_status": "open",
+      "timestamp": "2026-12-19T18:32:38.045Z"
+    },
+    {
+      "id": 476,
+      "entity_type": "asset",
+      "entity_key": "CN302UI87",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:32:38.039Z"
+    },
+    {
+      "id": 474,
+      "entity_type": "asset",
+      "entity_key": "8CCHJK901",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:32:38.034Z"
+    },
+    {
+      "id": 472,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "created",
+      "detail": "Profile created via app",
+      "actor": "?",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:32:38.032Z"
+    },
     {
       "id": 462,
       "entity_type": "user",
@@ -5426,6 +5512,15 @@
       "role": "manager",
       "job_title": "IT Director",
       "updated_at": "2026-12-17T15:30:00.000Z"
+    },
+    {
+      "id": 478,
+      "name": "Inês Ferreira",
+      "site": "N/A",
+      "status": "online",
+      "reason": "",
+      "role": "team_leader",
+      "updated_at": "2026-12-19T18:32:38.048Z"
     }
   ],
   "kanban": [
@@ -5480,5 +5575,5 @@
       "resolved_at": "2026-09-10T20:00:04.664Z"
     }
   ],
-  "nextId": 471
+  "nextId": 479
 }

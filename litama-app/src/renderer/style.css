@@ -342,6 +342,115 @@ body {
   opacity: 0.9;
 }
 
+.history-recent {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+}
+.recent-card {
+  min-width: 170px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.recent-card strong {
+  font-size: 13px;
+}
+.dim {
+  color: var(--text-dim);
+}
+
+.history-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.history-toolbar .search-bar {
+  margin-bottom: 0;
+  flex: 1;
+}
+.history-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--accent, #3ecf8e);
+  color: #0b1a12;
+  border-color: transparent;
+}
+
+.hist-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.hist-badge.added {
+  background: rgba(62, 207, 142, 0.18);
+  color: #2fb67c;
+}
+.hist-badge.edited {
+  background: rgba(80, 140, 255, 0.18);
+  color: #5b8def;
+}
+.hist-badge.kit {
+  background: rgba(150, 110, 255, 0.18);
+  color: #8a6cf0;
+}
+.hist-badge.ticket {
+  background: rgba(245, 166, 35, 0.18);
+  color: #e09a1f;
+}
+.hist-badge.deleted {
+  background: rgba(229, 72, 77, 0.18);
+  color: #e5484d;
+}
+.hist-badge.other {
+  background: var(--panel-alt);
+  color: var(--text-dim);
+}
+
+.history-day-row td {
+  background: var(--panel-alt);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 8px 12px;
+}
+.history-group-row {
+  cursor: pointer;
+}
+.history-group-row:hover {
+  background: var(--panel-alt);
+}
+.history-sub {
+  opacity: 0.85;
+}
+.history-sub td:first-child {
+  padding-left: 28px;
+}
+
 .modal label {
   display: block;
   font-size: 12px;

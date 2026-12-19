@@ -103,6 +103,25 @@
       </section>
 
       <section id="panel-history" class="panel">
+        <div id="history-recent" class="history-recent"></div>
+        <div class="history-toolbar">
+          <div class="history-chips" id="history-chips">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="created">Added</button>
+            <button class="chip" data-filter="updated">Edited</button>
+            <button class="chip" data-filter="kit_delivered">
+              Kit delivered
+            </button>
+            <button class="chip" data-filter="ticket">Tickets</button>
+          </div>
+          <div class="search-bar">
+            <input
+              type="search"
+              id="history-search"
+              placeholder="Search by name, Workday ID or detail…"
+            />
+          </div>
+        </div>
         <table>
           <thead>
             <tr>

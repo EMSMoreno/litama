@@ -26,6 +26,177 @@ const TEAM_LEADER_NAMES = ["Ruben Quintino", "Fernando Costa", "Pedro Lopes"];
 // IT Admins that can change or left IT employees
 const STATUS_ADMIN_NAMES = ["Vasco Rosa", "António Garcia"];
 
+function normalizeText(s) {
+  return String(s || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+//history tab
+const HISTORY_BULK_MIN = 5; // sequências com 5+ eventos iguais ficam numa só linha
+const HISTORY_BULK_GAP_MS = 60000; // ...se estiverem a menos de 60 s umas das outras
+let historyFilter = "all";
+const expandedHistoryGroups = new Set();
+
+const HISTORY_ACTIONS = {
+  created: { label: "Added", cls: "added" },
+  updated: { label: "Edited", cls: "edited" },
+  kit_delivered: { label: "Kit delivered", cls: "kit" },
+  ticket_logged: { label: "Ticket", cls: "ticket" },
+  ticket_created: { label: "Ticket", cls: "ticket" },
+  deleted: { label: "Deleted", cls: "deleted" },
+};
+function historyActionMeta(action) {
+  return HISTORY_ACTIONS[action] || { label: action, cls: "other" };
+}
+
+function historyDayLabel(iso) {
+  const d = new Date(iso);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const day = new Date(d);
+  day.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - day) / 86400000);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  return d.toLocaleDateString("pt-PT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function historyRowHtml(h, extraCls = "") {
+  const m = historyActionMeta(h.action);
+  return `
+    <tr class="${extraCls}">
+      <td>${fmtTime(h.timestamp)}</td><td>${h.entity_type}</td><td>${h.entity_key}</td>
+      <td><span class="hist-badge ${m.cls}">${m.label}</span></td><td>${h.detail || ""}</td><td>${h.site || "?"}</td><td>${h.actor || ""}</td>
+    </tr>`;
+}
+
+function historyMatchesFilter(h) {
+  if (historyFilter === "all") return true;
+  if (historyFilter === "ticket") return String(h.action).startsWith("ticket");
+  return h.action === historyFilter;
+}
+
+function renderHistoryRecent(sorted) {
+  const el = document.getElementById("history-recent");
+  const seen = new Set();
+  const items = [];
+  for (const h of sorted) {
+    if (h.entity_type !== "user") continue;
+    if (!["created", "updated", "kit_delivered"].includes(h.action)) continue;
+    if (seen.has(h.entity_key)) continue;
+    seen.add(h.entity_key);
+    items.push(h);
+    if (items.length === 8) break;
+  }
+  el.style.display = items.length ? "flex" : "none";
+  el.innerHTML = items
+    .map((h) => {
+      const u = lastUsers.find(
+        (x) => x.workday_id === h.entity_key || x.name === h.entity_key,
+      );
+      const m = historyActionMeta(h.action);
+      return `<div class="recent-card">
+        <strong>${u ? u.name : h.entity_key}</strong>
+        <span><span class="hist-badge ${m.cls}">${m.label}</span></span>
+        <span class="dim">${new Date(h.timestamp).toLocaleDateString("en-US", { day: "numeric", month: "short" })} · ${fmtTime(h.timestamp)}</span>
+      </div>`;
+    })
+    .join("");
+}
+
+function renderHistoryTable(history) {
+  const body = document.getElementById("history-body");
+  const query = normalizeText(
+    document.getElementById("history-search").value.trim(),
+  );
+  const sorted = [...history].sort((a, b) =>
+    String(b.timestamp).localeCompare(String(a.timestamp)),
+  );
+  renderHistoryRecent(sorted);
+
+  const rows = sorted.filter(
+    (h) =>
+      historyMatchesFilter(h) &&
+      (!query ||
+        normalizeText(
+          [h.entity_key, h.detail, h.actor, h.site].join(" "),
+        ).includes(query)),
+  );
+
+  // junta sequências do mesmo tipo e ação, no mesmo dia, com poucos segundos entre si
+  const blocks = [];
+  rows.forEach((h) => {
+    const dayKey = new Date(h.timestamp).toDateString();
+    const last = blocks[blocks.length - 1];
+    const prev = last && last.rows[last.rows.length - 1];
+    const sameRun =
+      last &&
+      last.dayKey === dayKey &&
+      prev.entity_type === h.entity_type &&
+      prev.action === h.action &&
+      Math.abs(new Date(prev.timestamp) - new Date(h.timestamp)) <=
+        HISTORY_BULK_GAP_MS;
+    if (sameRun) last.rows.push(h);
+    else blocks.push({ dayKey, day: h.timestamp, rows: [h] });
+  });
+
+  let html = "";
+  let lastDayKey = null;
+  blocks.forEach((b) => {
+    if (b.dayKey !== lastDayKey) {
+      html += `<tr class="history-day-row"><td colspan="7">${historyDayLabel(b.day)}</td></tr>`;
+      lastDayKey = b.dayKey;
+    }
+    if (b.rows.length >= HISTORY_BULK_MIN) {
+      const newest = b.rows[0];
+      const anchor = b.rows[b.rows.length - 1]; // o mais antigo: o id não muda quando entram eventos novos
+      const id = String(anchor.id ?? anchor.timestamp);
+      const open = expandedHistoryGroups.has(id);
+      const m = historyActionMeta(newest.action);
+      html += `<tr class="history-group-row" data-group="${id}">
+        <td>${fmtTime(newest.timestamp)}</td>
+        <td colspan="6">${open ? "▾" : "▸"} <span class="hist-badge ${m.cls}">${m.label}</span> ${b.rows.length} ${newest.entity_type}s <span class="dim">· click to ${open ? "collapse" : "expand"}</span></td>
+      </tr>`;
+      if (open)
+        html += b.rows.map((h) => historyRowHtml(h, "history-sub")).join("");
+    } else {
+      html += b.rows.map((h) => historyRowHtml(h)).join("");
+    }
+  });
+
+  body.innerHTML =
+    html ||
+    `<tr class="empty-row"><td colspan="7">${query || historyFilter !== "all" ? "No matches." : "No activity yet."}</td></tr>`;
+}
+
+document
+  .getElementById("history-search")
+  .addEventListener("input", () => renderHistoryTable(lastHistory));
+document.getElementById("history-chips").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  historyFilter = chip.dataset.filter;
+  document
+    .querySelectorAll("#history-chips .chip")
+    .forEach((c) => c.classList.toggle("active", c === chip));
+  renderHistoryTable(lastHistory);
+});
+document.getElementById("history-body").addEventListener("click", (e) => {
+  const row = e.target.closest(".history-group-row");
+  if (!row) return;
+  const id = row.dataset.group;
+  if (expandedHistoryGroups.has(id)) expandedHistoryGroups.delete(id);
+  else expandedHistoryGroups.add(id);
+  renderHistoryTable(lastHistory);
+});
+
 // --- theme toggle ---
 const themeBtn = document.getElementById("theme-toggle-btn");
 function applyTheme(theme) {
@@ -200,13 +371,6 @@ async function refreshTables() {
   deleteAllBtn.style.display =
     currentTab === "users" && canBulkDelete ? "inline-block" : "none";
 
-  function normalizeText(s) {
-    return String(s || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-  }
-
   function renderAssetsTable(assets) {
     const assetsBody = document.getElementById("assets-body");
     const query = normalizeText(
@@ -253,18 +417,7 @@ async function refreshTables() {
 
   renderAssetsTable(assets);
 
-  const historyBody = document.getElementById("history-body");
-  historyBody.innerHTML = history.length
-    ? history
-        .map(
-          (h) => `
-    <tr>
-      <td>${fmtTime(h.timestamp)}</td><td>${h.entity_type}</td><td>${h.entity_key}</td>
-      <td>${h.action}</td><td>${h.detail || ""}</td><td>${h.site || "?"}</td><td>${h.actor || ""}</td>
-    </tr>`,
-        )
-        .join("")
-    : `<tr class="empty-row"><td colspan="7">No activity yet.</td></tr>`;
+  renderHistoryTable(history);
 }
 
 // --- Edit User modal (basic profile fields only) ---
@@ -439,7 +592,9 @@ document.getElementById("kit-form-save").addEventListener("click", async () => {
   payload.obs = document.getElementById("kit-form-obs").value.trim();
 
   if (!payload.agent_name) {
-    await showConfirmModal("Agent's Name is required.", { alertOnly: true });
+    await showConfirmModal("Agent's Name is required.", {
+      alertOnly: true,
+    });
     return;
   }
 
@@ -731,7 +886,9 @@ document
         if (siteSelect) payload.site = siteSelect.value;
         if (newPhoto) payload.photo = newPhoto;
         if (!payload.name) {
-          await showConfirmModal("Name cannot be blank.", { alertOnly: true });
+          await showConfirmModal("Name cannot be blank.", {
+            alertOnly: true,
+          });
           return;
         }
         await fetch(`${API}/api/staff/${me.id}`, {
@@ -1312,7 +1469,9 @@ function renderKanbanBoard() {
 
   board.querySelectorAll(".kanban-card-delete").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      await fetch(`${API}/api/kanban/${btn.dataset.id}`, { method: "DELETE" });
+      await fetch(`${API}/api/kanban/${btn.dataset.id}`, {
+        method: "DELETE",
+      });
       await refreshTables();
     });
   });
@@ -1390,5 +1549,3 @@ document
     cardModalBackdrop.style.display = "none";
     await refreshTables();
   });
-
-// --- Ticket Management: removed (previous code kept in git history) ---
