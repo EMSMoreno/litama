@@ -38,6 +38,30 @@ body {
     color 0.15s ease;
 }
 
+.asset-user-row:hover {
+  background: var(--panel-alt);
+}
+
+.search-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.search-bar input {
+  width: 100%;
+  max-width: 360px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.search-bar input::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+
 .statusbar {
   display: flex;
   justify-content: space-between;

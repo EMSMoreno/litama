@@ -200,18 +200,58 @@ async function refreshTables() {
   deleteAllBtn.style.display =
     currentTab === "users" && canBulkDelete ? "inline-block" : "none";
 
-  const assetsBody = document.getElementById("assets-body");
-  assetsBody.innerHTML = assets.length
-    ? assets
-        .map(
-          (a) => `
-    <tr>
-      <td>${a.assigned_workday_id || ""}</td><td>${a.assigned_name || ""}</td>
-      <td>${a.type}</td><td>${a.model || ""}</td><td>${a.serial_number}</td><td>${a.status}</td><td>${a.site || ""}</td><td>${fmtTime(a.updated_at)}</td>
+  function normalizeText(s) {
+    return String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  function renderAssetsTable(assets) {
+    const assetsBody = document.getElementById("assets-body");
+    const query = normalizeText(
+      document.getElementById("assets-search").value.trim(),
+    );
+
+    const assetGroups = groupAssetsByUser(assets).filter(
+      (g) =>
+        !query ||
+        normalizeText(
+          [
+            g.name,
+            g.workday_id,
+            ...g.items.flatMap((a) => [a.serial_number, a.model]),
+          ].join(" "),
+        ).includes(query),
+    );
+
+    assetsBody.innerHTML = assetGroups.length
+      ? assetGroups
+          .map(
+            (g) => `
+    <tr class="asset-user-row" data-key="${g.key}" style="cursor:pointer;">
+      <td>${g.workday_id}</td><td>${g.name}</td>
+      <td>${g.items.length} item${g.items.length === 1 ? "" : "s"}</td>
+      <td>${g.site}</td><td>${fmtTime(g.updated_at)}</td>
     </tr>`,
-        )
-        .join("")
-    : `<tr class="empty-row"><td colspan="8">No assets yet.</td></tr>`;
+          )
+          .join("")
+      : `<tr class="empty-row"><td colspan="5">${query ? "No matches." : "No assets yet."}</td></tr>`;
+
+    document.querySelectorAll(".asset-user-row").forEach((row) => {
+      row.addEventListener("click", () =>
+        openAssetsModal(
+          assetGroups.find((g) => String(g.key) === row.dataset.key),
+        ),
+      );
+    });
+  }
+
+  document
+    .getElementById("assets-search")
+    .addEventListener("input", () => renderAssetsTable(lastAssets));
+
+  renderAssetsTable(assets);
 
   const historyBody = document.getElementById("history-body");
   historyBody.innerHTML = history.length
@@ -900,6 +940,60 @@ function staffAvatarHtml(s) {
     .join("")
     .toUpperCase();
   return `<div class="staff-avatar staff-avatar-empty">${initials}</div>`;
+}
+
+const ASSET_TYPE_LABELS = {
+  pc: "PC",
+  monitor: "Monitor",
+  mfa_key: "MFA (YubiKey)",
+};
+const ASSET_TYPE_ORDER = ["pc", "monitor", "mfa_key"];
+
+function groupAssetsByUser(assets) {
+  const groups = new Map();
+  assets.forEach((a) => {
+    const key = a.assigned_workday_id || a.assigned_name || "unassigned";
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        workday_id: a.assigned_workday_id || "",
+        name: a.assigned_name || "Unassigned",
+        site: a.site || "",
+        updated_at: a.updated_at,
+        items: [],
+      });
+    }
+    const g = groups.get(key);
+    g.items.push(a);
+    if (a.updated_at > g.updated_at) g.updated_at = a.updated_at;
+  });
+  return [...groups.values()].sort((x, y) => x.name.localeCompare(y.name));
+}
+
+function openAssetsModal(group) {
+  if (!group) return;
+  const rank = (t) => {
+    const i = ASSET_TYPE_ORDER.indexOf(t);
+    return i === -1 ? ASSET_TYPE_ORDER.length : i;
+  };
+  const items = [...group.items].sort((a, b) => rank(a.type) - rank(b.type));
+  const totals = {};
+  items.forEach((a) => (totals[a.type] = (totals[a.type] || 0) + 1));
+  const seen = {};
+
+  document.getElementById("staff-eq-modal-title").textContent =
+    group.name + (group.workday_id ? " · " + group.workday_id : "");
+  document.getElementById("staff-eq-modal-body").innerHTML = items
+    .map((a) => {
+      seen[a.type] = (seen[a.type] || 0) + 1;
+      const base = ASSET_TYPE_LABELS[a.type] || a.type;
+      const label = totals[a.type] > 1 ? `${base} ${seen[a.type]}` : base;
+      const status =
+        a.status && a.status !== "assigned" ? ` (${a.status})` : "";
+      return `<div class="profile-row"><span class="label">${label}</span><span class="value">${a.model || "?"} · S/N ${a.serial_number || "?"}${status}</span></div>`;
+    })
+    .join("");
+  document.getElementById("staff-eq-modal-backdrop").style.display = "flex";
 }
 
 function renderStaffRow(s, isSelf) {
