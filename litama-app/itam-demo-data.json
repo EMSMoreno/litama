@@ -45,16 +45,16 @@
     {
       "id": 46,
       "workday_id": "WD188357",
-      "name": "X",
-      "project": "?",
-      "team_leader": "?",
+      "name": "Teresa Pires",
+      "project": "Deutsche Bank",
+      "team_leader": "Thomas Alexander",
       "phone": "910088144",
-      "it_ticket": "?",
+      "it_ticket": "INC000122234",
       "kanban_stage": "Operations",
       "kanban_stage_entered_at": "2026-09-14T07:32:48.156Z",
       "kanban_end_checked": false,
-      "updated_at": "2026-09-30T14:11:10.163Z",
-      "origin": "extension"
+      "updated_at": "2026-12-19T18:59:33.067Z",
+      "origin": "app"
     },
     {
       "id": 51,
@@ -176,10 +176,10 @@
       "team_leader": "Inês Ferreira",
       "phone": "967780990",
       "it_ticket": "INC000122333",
-      "kanban_stage": "Operations",
-      "kanban_stage_entered_at": "2026-12-19T18:32:38.032Z",
-      "kanban_end_checked": false,
-      "updated_at": "2026-12-19T18:32:38.032Z",
+      "kanban_stage": "End of Process",
+      "kanban_stage_entered_at": "2026-12-19T18:39:03.307Z",
+      "kanban_end_checked": true,
+      "updated_at": "2026-12-19T18:39:12.339Z",
       "origin": "app"
     }
   ],
@@ -582,6 +582,126 @@
     }
   ],
   "history": [
+    {
+      "id": 490,
+      "entity_type": "user",
+      "entity_key": "WD188357",
+      "action": "updated",
+      "detail": "Edited manually in app",
+      "actor": "?",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:59:33.067Z"
+    },
+    {
+      "id": 488,
+      "entity_type": "user",
+      "entity_key": "WD188357",
+      "action": "ticket_logged",
+      "detail": "IT Ticket INC0001222334 requested",
+      "actor": "?",
+      "site": null,
+      "it_ticket": "INC0001222334",
+      "ticket_status": "open",
+      "timestamp": "2026-12-19T18:59:24.458Z"
+    },
+    {
+      "id": 487,
+      "entity_type": "user",
+      "entity_key": "WD188357",
+      "action": "updated",
+      "detail": "Edited manually in app",
+      "actor": "?",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:59:24.456Z"
+    },
+    {
+      "id": 485,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kanban_completed",
+      "detail": "Vasco Rosa marked End of Process complete",
+      "actor": "Vasco Rosa",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:39:12.339Z"
+    },
+    {
+      "id": 484,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kanban_advanced",
+      "detail": "Eduardo Moreno approved \"Team Leaders (TL)\" — moved to \"End of Process\"",
+      "actor": "Eduardo Moreno",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:39:03.307Z"
+    },
+    {
+      "id": 483,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kanban_advanced",
+      "detail": "Jhonathan Gomes approved \"Facilities\" — moved to \"Team Leaders (TL)\"",
+      "actor": "Jhonathan Gomes",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:38:48.800Z"
+    },
+    {
+      "id": 482,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kanban_advanced",
+      "detail": "Eduardo Moreno approved \"Information Technology (IT)\" — moved to \"Facilities\"",
+      "actor": "Eduardo Moreno",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:38:42.231Z"
+    },
+    {
+      "id": 481,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kanban_advanced",
+      "detail": "Cátia Andrade approved \"People Solutions (PS)\" — moved to \"Information Technology (IT)\"",
+      "actor": "Cátia Andrade",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:38:25.409Z"
+    },
+    {
+      "id": 480,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kanban_advanced",
+      "detail": "Rui Lopes approved \"Talent Acquisition (TA)\" — moved to \"People Solutions (PS)\"",
+      "actor": "Rui Lopes",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:38:13.389Z"
+    },
+    {
+      "id": 479,
+      "entity_type": "user",
+      "entity_key": "WD098879453",
+      "action": "kanban_advanced",
+      "detail": "Micaela approved \"Operations\" — moved to \"Talent Acquisition (TA)\"",
+      "actor": "Micaela",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-19T18:37:59.100Z"
+    },
     {
       "id": 477,
       "entity_type": "user",
@@ -5514,25 +5634,25 @@
       "updated_at": "2026-12-17T15:30:00.000Z"
     },
     {
-      "id": 478,
+      "id": 486,
       "name": "Inês Ferreira",
       "site": "N/A",
       "status": "online",
       "reason": "",
       "role": "team_leader",
-      "updated_at": "2026-12-19T18:32:38.048Z"
-    }
-  ],
-  "kanban": [
+      "updated_at": "2026-12-19T18:39:33.351Z"
+    },
     {
-      "id": 241,
-      "title": "Prepare Disney boxes 10x",
-      "notes": "",
-      "column": "Operations",
-      "color": "#0a7b48",
-      "updated_at": "2026-09-30T14:06:40.870Z"
+      "id": 489,
+      "name": "Thomas Alexander",
+      "site": "N/A",
+      "status": "online",
+      "reason": "",
+      "role": "team_leader",
+      "updated_at": "2026-12-19T18:59:24.462Z"
     }
   ],
+  "kanban": [],
   "tickets": [
     {
       "id": 22,
@@ -5575,5 +5695,5 @@
       "resolved_at": "2026-09-10T20:00:04.664Z"
     }
   ],
-  "nextId": 479
+  "nextId": 491
 }

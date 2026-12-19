@@ -1103,8 +1103,22 @@ const ASSET_TYPE_LABELS = {
   pc: "PC",
   monitor: "Monitor",
   mfa_key: "MFA (YubiKey)",
+  webcam: "Webcam",
+  headset: "Headset",
+  ethernet_cable: "Ethernet cable",
+  kbm: "Keyboard/mouse",
+  power_video_cables: "Power/video cables",
 };
-const ASSET_TYPE_ORDER = ["pc", "monitor", "mfa_key"];
+const ASSET_TYPE_ORDER = [
+  "pc",
+  "monitor",
+  "mfa_key",
+  "webcam",
+  "headset",
+  "ethernet_cable",
+  "kbm",
+  "power_video_cables",
+];
 
 function groupAssetsByUser(assets) {
   const groups = new Map();
@@ -1147,7 +1161,11 @@ function openAssetsModal(group) {
       const label = totals[a.type] > 1 ? `${base} ${seen[a.type]}` : base;
       const status =
         a.status && a.status !== "assigned" ? ` (${a.status})` : "";
-      return `<div class="profile-row"><span class="label">${label}</span><span class="value">${a.model || "?"} · S/N ${a.serial_number || "?"}${status}</span></div>`;
+      const isAccessory = String(a.serial_number).startsWith("ACC-");
+      const value = isAccessory
+        ? "Included"
+        : `${a.model || "?"} · S/N ${a.serial_number || "?"}${status}`;
+      return `<div class="profile-row"><span class="label">${label}</span><span class="value">${value}</span></div>`;
     })
     .join("");
   document.getElementById("staff-eq-modal-backdrop").style.display = "flex";
