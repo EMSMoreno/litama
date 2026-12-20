@@ -1,7 +1,22 @@
 const express = require("express");
 const cors = require("cors");
 const store = require("./db");
-const { Document, Packer, Paragraph, TextRun, HeadingLevel } = require("docx");
+const fs = require("fs");
+const path = require("path");
+const {
+  Document,
+  Packer,
+  Paragraph,
+  TextRun,
+  HeadingLevel,
+  Header,
+  ImageRun,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  AlignmentType,
+} = require("docx");
 
 const PORT = 4756; // arbitrary local port for the App A <-> extension bridge
 
@@ -12,6 +27,22 @@ const appState = {
   pendingChanges: 0,
   syncing: false,
 };
+
+const DOC_FONT = "Calibri";
+const DOC_SIZE = 24; // 24 = 12 pt
+const COMPENSATION_EUR = "________"; // preenches à mão no Word
+const LOGO_PATH = path.join(__dirname, "assets", "logo.png");
+const RETURN_TYPE_LABELS = {
+  pc: "PC",
+  monitor: "Monitor",
+  mfa_key: "MFA (YubiKey)",
+  webcam: "Webcam",
+  headset: "Headset",
+  ethernet_cable: "Ethernet cable",
+  kbm: "Keyboard/Mouse",
+  power_video_cables: "Power/Video cables",
+};
+const RETURN_TYPE_ORDER = Object.keys(RETURN_TYPE_LABELS);
 
 function levenshtein(a, b) {
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [
@@ -533,48 +564,131 @@ function startServer() {
               norm(a.assigned_workday_id) === norm(user.workday_id)) ||
             (a.assigned_name && norm(a.assigned_name) === norm(user.name)),
         );
-      const pc = theirAssets.find((a) => a.type === "pc");
-      const monitors = theirAssets.filter((a) => a.type === "monitor");
-      const monitor1 = monitors[0];
-      const mfa = theirAssets.find((a) => a.type === "mfa_key");
-      const site = pc?.site || monitor1?.site || mfa?.site || "?";
-
+      const rank = (t) => {
+        const i = RETURN_TYPE_ORDER.indexOf(t);
+        return i === -1 ? RETURN_TYPE_ORDER.length : i;
+      };
+      const items = [...theirAssets].sort(
+        (a, b) => rank(a.type) - rank(b.type),
+      );
+      const site = items.find((a) => a.site)?.site || "?";
       const receivedBy = req.query.receivedBy
         ? String(req.query.receivedBy)
         : "?";
-      const now = new Date();
-      const dateStr = now.toLocaleDateString("en-GB");
+      const dateStr = new Date().toLocaleDateString("en-GB");
+
+      const run = (text, o = {}) =>
+        new TextRun({
+          text: String(text),
+          font: DOC_FONT,
+          size: DOC_SIZE,
+          ...o,
+        });
+      const para = (text, o = {}, spacing = { before: 200 }) =>
+        new Paragraph({ children: [run(text, o)], spacing });
+
+      const widths = [1900, 2900, 2900, 1300];
+      const cell = (text, w, header = false) =>
+        new TableCell({
+          width: { size: w, type: WidthType.DXA },
+          shading: header ? { fill: "D9D9D9" } : undefined,
+          margins: { top: 70, bottom: 70, left: 110, right: 110 },
+          children: [
+            new Paragraph({ children: [run(text, { bold: header })] }),
+          ],
+        });
+      const headerRow = new TableRow({
+        tableHeader: true,
+        children: ["Type", "Model", "S/N", "Status"].map((t, i) =>
+          cell(t, widths[i], true),
+        ),
+      });
+      const bodyRows = items.length
+        ? items.map((a) => {
+            const isAcc = String(a.serial_number).startsWith("ACC-");
+            const cols = [
+              RETURN_TYPE_LABELS[a.type] || a.type,
+              isAcc ? "—" : a.model || "?",
+              isAcc ? "—" : a.serial_number || "?",
+              "Delivered",
+            ];
+            return new TableRow({
+              children: cols.map((t, i) => cell(t, widths[i])),
+            });
+          })
+        : [
+            new TableRow({
+              children: ["No equipment registered", "—", "—", "—"].map((t, i) =>
+                cell(t, widths[i]),
+              ),
+            }),
+          ];
+      const table = new Table({
+        width: { size: 9000, type: WidthType.DXA },
+        columnWidths: widths,
+        rows: [headerRow, ...bodyRows],
+      });
+
+      // cabeçalho: logótipo se existir, senão um parágrafo vazio
+      const headerChildren = [new Paragraph({ children: [] })];
+      if (fs.existsSync(LOGO_PATH)) {
+        headerChildren[0] = new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [
+            new ImageRun({
+              type: "png",
+              data: fs.readFileSync(LOGO_PATH),
+              transformation: { width: 180, height: 60 },
+            }),
+          ],
+        });
+      }
 
       const doc = new Document({
         sections: [
           {
+            properties: {
+              page: {
+                margin: { top: 1300, bottom: 1000, left: 1200, right: 1200 },
+              },
+            },
+            headers: { default: new Header({ children: headerChildren }) },
             children: [
               new Paragraph({
-                text: "Return of IT Equipment",
                 heading: HeadingLevel.HEADING_1,
-              }),
-              new Paragraph({ text: "" }),
-              new Paragraph({
                 children: [
-                  new TextRun(
-                    `The employee named ${user.name} with WorkdayID ${user.workday_id || "?"}, from the project ${user.project || "?"} returned the following IT equipment on day ${dateStr}, with her/him Team Leader being ${user.team_leader || "?"}:`,
-                  ),
+                  run("Return of IT Equipment", { bold: true, size: 32 }),
                 ],
               }),
-              new Paragraph({ text: "" }),
-              new Paragraph({
-                children: [
-                  new TextRun(
-                    `Computer Model ${pc?.model || "?"} with SN (${pc?.serial_number || "?"}), monitor 1 ${monitor1?.model || "?"} with SN of the monitor 1 (${monitor1?.serial_number || "?"}), Yubikey with the number (${mfa?.serial_number || "?"}) on site ${site}, on the date ${dateStr}`,
-                  ),
-                ],
-              }),
-              new Paragraph({ text: "" }),
-              new Paragraph({
-                children: [
-                  new TextRun(`The equipment was received by IT ${receivedBy}`),
-                ],
-              }),
+              para(
+                `Employee: ${user.name} · Workday ID: ${user.workday_id || "?"} · Project: ${user.project || "?"} · Team Leader: ${user.team_leader || "?"} · Site: ${site}`,
+              ),
+              para(`Received by IT: ${receivedBy}`),
+              new Paragraph({ text: "", spacing: { before: 200 } }),
+              table,
+              para(
+                `The status column only have two references are allowed - Delivered or Faulty. In case of malfunction or physical degradations in the assets a penalty will be applicable follow this cost table delivered in company delivery asset from. Compelling, as previously agreed, compensation by the worker for the damage and losses caused to the company is ${COMPENSATION_EUR} euros.`,
+                {},
+                { before: 500, line: 360 },
+              ),
+              para(`Delivery Date: ${dateStr}`, {}, { before: 500 }),
+              para(
+                `Return Ticket Number: ${user.it_ticket && user.it_ticket !== "?" ? user.it_ticket : "?"}`,
+                {},
+                { before: 300 },
+              ),
+              para("Collaborator Signature:", {}, { before: 900 }),
+              para(
+                "-------------------------------------",
+                {},
+                { before: 600 },
+              ),
+              para("Technical Signature: SIGNATURED", {}, { before: 300 }),
+              para(
+                "It is mandatory that the document be electronically filled by the IT member responsible for the control of the assets return.",
+                { bold: true },
+                { before: 600 },
+              ),
             ],
           },
         ],

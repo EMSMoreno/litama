@@ -50,10 +50,10 @@
       "team_leader": "Thomas Alexander",
       "phone": "910088144",
       "it_ticket": "INC000122234",
-      "kanban_stage": "Operations",
-      "kanban_stage_entered_at": "2026-09-14T07:32:48.156Z",
+      "kanban_stage": "Facilities",
+      "kanban_stage_entered_at": "2026-12-20T11:11:07.421Z",
       "kanban_end_checked": false,
-      "updated_at": "2026-12-19T18:59:33.067Z",
+      "updated_at": "2026-12-20T11:11:07.421Z",
       "origin": "app"
     },
     {
@@ -180,6 +180,20 @@
       "kanban_stage_entered_at": "2026-12-19T18:39:03.307Z",
       "kanban_end_checked": true,
       "updated_at": "2026-12-19T18:39:12.339Z",
+      "origin": "app"
+    },
+    {
+      "id": 491,
+      "workday_id": "WD188360",
+      "name": "Maria Inês",
+      "project": "Harley Davidson",
+      "team_leader": "Pedro Silva",
+      "phone": "912454431",
+      "it_ticket": "INC000122235",
+      "kanban_stage": "End of Process",
+      "kanban_stage_entered_at": "2026-12-20T11:18:25.353Z",
+      "kanban_end_checked": true,
+      "updated_at": "2026-12-20T11:18:40.655Z",
       "origin": "app"
     }
   ],
@@ -579,9 +593,357 @@
       "site": "Lisbon",
       "updated_at": "2026-12-19T18:32:38.039Z",
       "origin": "extension"
+    },
+    {
+      "id": 493,
+      "type": "pc",
+      "model": "HP 400 PRO DESK G4",
+      "serial_number": "8CCYUT76Q",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.511Z",
+      "origin": "extension"
+    },
+    {
+      "id": 495,
+      "type": "monitor",
+      "model": "HP 322",
+      "serial_number": "CNC345TG1",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.516Z",
+      "origin": "extension"
+    },
+    {
+      "id": 497,
+      "type": "monitor",
+      "model": "HP 322",
+      "serial_number": "CNC345TD2",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.522Z",
+      "origin": "extension"
+    },
+    {
+      "id": 499,
+      "type": "webcam",
+      "model": "—",
+      "serial_number": "ACC-WD188360-webcam",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.527Z",
+      "origin": "extension"
+    },
+    {
+      "id": 501,
+      "type": "headset",
+      "model": "—",
+      "serial_number": "ACC-WD188360-headset",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.533Z",
+      "origin": "extension"
+    },
+    {
+      "id": 503,
+      "type": "ethernet_cable",
+      "model": "—",
+      "serial_number": "ACC-WD188360-ethernet_cable",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.539Z",
+      "origin": "extension"
+    },
+    {
+      "id": 505,
+      "type": "kbm",
+      "model": "—",
+      "serial_number": "ACC-WD188360-kbm",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.544Z",
+      "origin": "extension"
+    },
+    {
+      "id": 507,
+      "type": "power_video_cables",
+      "model": "—",
+      "serial_number": "ACC-WD188360-power_video_cables",
+      "status": "assigned",
+      "assigned_workday_id": "WD188360",
+      "assigned_name": "Maria Inês",
+      "site": "Lisbon",
+      "updated_at": "2026-12-20T11:08:40.549Z",
+      "origin": "extension"
     }
   ],
   "history": [
+    {
+      "id": 521,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kanban_completed",
+      "detail": "Vasco Rosa marked End of Process complete",
+      "actor": "Vasco Rosa",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:18:40.655Z"
+    },
+    {
+      "id": 520,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kanban_advanced",
+      "detail": "Francisco Martins approved \"Team Leaders (TL)\" — moved to \"End of Process\"",
+      "actor": "Francisco Martins",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:18:25.353Z"
+    },
+    {
+      "id": 519,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kanban_advanced",
+      "detail": "Jhonathan Gomes approved \"Facilities\" — moved to \"Team Leaders (TL)\"",
+      "actor": "Jhonathan Gomes",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:17:59.220Z"
+    },
+    {
+      "id": 518,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kanban_advanced",
+      "detail": "Francisco Martins approved \"Information Technology (IT)\" — moved to \"Facilities\"",
+      "actor": "Francisco Martins",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:17:49.137Z"
+    },
+    {
+      "id": 517,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kanban_advanced",
+      "detail": "Cátia Andrade approved \"People Solutions (PS)\" — moved to \"Information Technology (IT)\"",
+      "actor": "Cátia Andrade",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:17:40.673Z"
+    },
+    {
+      "id": 516,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kanban_advanced",
+      "detail": "Rui Lopes approved \"Talent Acquisition (TA)\" — moved to \"People Solutions (PS)\"",
+      "actor": "Rui Lopes",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:17:34.413Z"
+    },
+    {
+      "id": 515,
+      "entity_type": "user",
+      "entity_key": "WD188357",
+      "action": "kanban_advanced",
+      "detail": "Francisco Martins approved \"Information Technology (IT)\" — moved to \"Facilities\"",
+      "actor": "Francisco Martins",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:11:07.421Z"
+    },
+    {
+      "id": 514,
+      "entity_type": "user",
+      "entity_key": "WD188357",
+      "action": "kanban_advanced",
+      "detail": "Cátia Andrade approved \"People Solutions (PS)\" — moved to \"Information Technology (IT)\"",
+      "actor": "Cátia Andrade",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:10:45.721Z"
+    },
+    {
+      "id": 513,
+      "entity_type": "user",
+      "entity_key": "WD188357",
+      "action": "kanban_advanced",
+      "detail": "Rui Lopes approved \"Talent Acquisition (TA)\" — moved to \"People Solutions (PS)\"",
+      "actor": "Rui Lopes",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:10:28.705Z"
+    },
+    {
+      "id": 512,
+      "entity_type": "user",
+      "entity_key": "WD188357",
+      "action": "kanban_advanced",
+      "detail": "Micaela approved \"Operations\" — moved to \"Talent Acquisition (TA)\"",
+      "actor": "Micaela",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:10:14.462Z"
+    },
+    {
+      "id": 511,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kanban_advanced",
+      "detail": "Micaela approved \"Operations\" — moved to \"Talent Acquisition (TA)\"",
+      "actor": "Micaela",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:10:10.818Z"
+    },
+    {
+      "id": 509,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "kit_delivered",
+      "detail": "IT Ticket: INC000122235 | Accessories: Webcam, Headset, Ethernet cable, Keyboard/mouse, Power/video cables | Notes: ?",
+      "actor": "Francisco Martins",
+      "site": "Lisbon",
+      "it_ticket": "INC000122235",
+      "ticket_status": "open",
+      "timestamp": "2026-12-20T11:08:40.555Z"
+    },
+    {
+      "id": 508,
+      "entity_type": "asset",
+      "entity_key": "ACC-WD188360-power_video_cables",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.549Z"
+    },
+    {
+      "id": 506,
+      "entity_type": "asset",
+      "entity_key": "ACC-WD188360-kbm",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.544Z"
+    },
+    {
+      "id": 504,
+      "entity_type": "asset",
+      "entity_key": "ACC-WD188360-ethernet_cable",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.539Z"
+    },
+    {
+      "id": 502,
+      "entity_type": "asset",
+      "entity_key": "ACC-WD188360-headset",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.533Z"
+    },
+    {
+      "id": 500,
+      "entity_type": "asset",
+      "entity_key": "ACC-WD188360-webcam",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.527Z"
+    },
+    {
+      "id": 498,
+      "entity_type": "asset",
+      "entity_key": "CNC345TD2",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.522Z"
+    },
+    {
+      "id": 496,
+      "entity_type": "asset",
+      "entity_key": "CNC345TG1",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.516Z"
+    },
+    {
+      "id": 494,
+      "entity_type": "asset",
+      "entity_key": "8CCYUT76Q",
+      "action": "created",
+      "detail": "Asset created via extension",
+      "actor": "?",
+      "site": "Lisbon",
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.511Z"
+    },
+    {
+      "id": 492,
+      "entity_type": "user",
+      "entity_key": "WD188360",
+      "action": "created",
+      "detail": "Profile created via app",
+      "actor": "?",
+      "site": null,
+      "it_ticket": null,
+      "ticket_status": null,
+      "timestamp": "2026-12-20T11:08:40.508Z"
+    },
     {
       "id": 490,
       "entity_type": "user",
@@ -5483,10 +5845,10 @@
       "id": 5,
       "name": "Ruben Quintino",
       "site": "Lisbon",
-      "status": "online",
-      "reason": "",
+      "status": "offline",
+      "reason": "Vacations from 26 Dec until 15 Jan",
       "role": "technician",
-      "updated_at": "2026-09-14T07:26:37.986Z",
+      "updated_at": "2026-12-20T11:16:34.948Z",
       "job_title": "IT Team Lead"
     },
     {
@@ -5618,10 +5980,10 @@
       "id": 464,
       "name": "Gonçalo Costa",
       "site": "Braga",
-      "status": "online",
-      "reason": "",
+      "status": "offline",
+      "reason": "Day Off on 25 Dec + Vacations 26 Dec until 17 Jan",
       "role": "technician",
-      "updated_at": "2026-12-17T15:19:43.800Z"
+      "updated_at": "2026-12-20T11:20:41.819Z"
     },
     {
       "id": 465,
@@ -5650,6 +6012,15 @@
       "reason": "",
       "role": "team_leader",
       "updated_at": "2026-12-19T18:59:24.462Z"
+    },
+    {
+      "id": 510,
+      "name": "Pedro Silva",
+      "site": "N/A",
+      "status": "online",
+      "reason": "",
+      "role": "team_leader",
+      "updated_at": "2026-12-20T11:08:40.558Z"
     }
   ],
   "kanban": [],
@@ -5695,5 +6066,5 @@
       "resolved_at": "2026-09-10T20:00:04.664Z"
     }
   ],
-  "nextId": 491
+  "nextId": 522
 }
