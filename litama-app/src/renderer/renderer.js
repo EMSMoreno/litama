@@ -16,11 +16,11 @@ const KANBAN_DEFAULT_COLORS = {
   "People Solutions (PS)": "#4b9fff",
   "Information Technology (IT)": "#c084fc",
   Facilities: "#f97362",
-  "Team Leaders (TL)": "#facc15",
+  "Project Managers (PM)": "#facc15",
   "End of Process": "#8b93a1",
 };
 
-// IT staff who can also bulk-delete records — displayed as Team Leaders of their site.
+// IT staff who can also bulk-delete records — displayed as Project Managers of their site.
 const TEAM_LEADER_NAMES = ["Ruben Quintino", "Fernando Costa", "Pedro Lopes"];
 
 // IT Admins that can change or left IT employees
@@ -273,6 +273,8 @@ async function refreshStatus() {
 }
 
 async function refreshTables() {
+  if (!lastProjects.length)
+    lastProjects = await fetch(`${API}/api/projects`).then((r) => r.json());
   const [users, assets, history, staff, kanban] = await Promise.all([
     fetch(`${API}/api/users`).then((r) => r.json()),
     fetch(`${API}/api/assets`).then((r) => r.json()),
@@ -787,10 +789,10 @@ document
     <div class="profile-row"><span class="label">Name</span><span class="value"><input type="text" id="profile-name-input" value="${me.name}" style="text-align:right; background:var(--panel-alt); border:1px solid var(--border); color:var(--text); border-radius:5px; padding:4px 8px; font-size:13px;" /></span></div>
     ${siteFieldHtml}
     <div class="profile-row"><span class="label">Job Title</span><span class="value">${me.job_title || "?"} <span style="font-size:10px; color:var(--text-dim);">(set by Vasco)</span></span></div>
-    <div class="profile-row"><span class="label">Role</span><span class="value">${me.role === "manager" ? "Manager (view only)" : me.role === "stakeholder" ? "Process stakeholder" : me.role === "team_leader" ? "Team Leader" : "Technician"}</span></div>`;
+    <div class="profile-row"><span class="label">Role</span><span class="value">${me.role === "manager" ? "Manager (view only)" : me.role === "stakeholder" ? "Process stakeholder" : me.role === "team_leader" ? "Project Manager" : "Technician"}</span></div>`;
 
     if (TEAM_LEADER_NAMES.includes(me.name))
-      rowsHtml += `<div class="profile-row"><span class="label">Team Leader of</span><span class="value">${me.site || "?"}</span></div>`;
+      rowsHtml += `<div class="profile-row"><span class="label">Project Manager of</span><span class="value">${me.site || "?"}</span></div>`;
     if (me.role === "technician") {
       rowsHtml += `<div class="profile-row"><span class="label">Status</span><span class="value">${me.status}</span></div>`;
       if (me.status === "offline" && me.reason)
@@ -930,13 +932,17 @@ function renderItTeamPanel() {
   }
 
   const loggedInId = getLoggedInStaffId();
+  // Team leaders imported from Excel have no site ("N/A"): they are not part of the IT roster
+  const itRoster = lastStaff.filter(
+    (s) => !(s.role === "team_leader" && (!s.site || s.site === "N/A")),
+  );
   const managers = lastStaff
     .filter((s) => s.role === "manager")
     .sort((a, b) => a.name.localeCompare(b.name));
-  const preferredOrder = ["Lisboa", "Porto", "Braga"];
+  const preferredOrder = ["Lisbon", "Porto", "Braga"];
   const allSites = [
     ...new Set(
-      lastStaff
+      itRoster
         .filter((s) => !["manager", "stakeholder"].includes(s.role))
         .map((s) => s.site),
     ),
@@ -954,7 +960,7 @@ function renderItTeamPanel() {
     `<div class="itteam-columns">` +
     sites
       .map((site) => {
-        const siteMembers = lastStaff.filter(
+        const siteMembers = itRoster.filter(
           (s) =>
             s.site === site && !["manager", "stakeholder"].includes(s.role),
         );
@@ -1330,8 +1336,16 @@ function downloadReturnDoc(userId) {
   document.body.removeChild(a);
 }
 
+let lastProjects = [];
+
+function projectFor(user) {
+  return lastProjects.find(
+    (p) => normalizeText(p.name) === normalizeText(user && user.project),
+  );
+}
+
 // --- Process Board (Kanban) — manager-only ---
-function canApproveStage(stage, staff) {
+function canApproveStage(stage, staff, user) {
   if (!staff) return false;
   if (stage === "Operations") return staff.name === "Micaela";
   if (stage === "Talent Acquisition (TA)") return staff.name === "Rui Lopes";
@@ -1339,7 +1353,13 @@ function canApproveStage(stage, staff) {
   if (stage === "Information Technology (IT)")
     return staff.role === "technician";
   if (stage === "Facilities") return staff.name === "Jhonathan Gomes";
-  if (stage === "Team Leaders (TL)") return true; // no real per-leader login — anyone logged in can approve on their behalf
+  if (stage === "Team Leaders (TL)" || stage === "Project Manager (PM)") {
+    const p = projectFor(user);
+    return (
+      !!p &&
+      p.managers.some((m) => normalizeText(m) === normalizeText(staff.name))
+    );
+  }
   return false; // End of Process uses the checkbox flow instead
 }
 
@@ -1361,7 +1381,7 @@ async function maybeShowKanbanReminder(loggedInStaff, ticketedUsers) {
   const hasPending = ticketedUsers.some(
     (u) =>
       u.kanban_stage !== "End of Process" &&
-      canApproveStage(u.kanban_stage, loggedInStaff),
+      canApproveStage(u.kanban_stage, loggedInStaff, u),
   );
   if (!hasPending) return;
 
@@ -1375,7 +1395,8 @@ async function maybeShowKanbanReminder(loggedInStaff, ticketedUsers) {
 function renderEmployeeCard(u, loggedInStaff) {
   const stage = u.kanban_stage;
   const isEndOfProcess = stage === "End of Process";
-  const canApprove = !isEndOfProcess && canApproveStage(stage, loggedInStaff);
+  const canApprove =
+    !isEndOfProcess && canApproveStage(stage, loggedInStaff, u);
   const isManagerLoggedIn = loggedInStaff && loggedInStaff.role === "manager";
 
   let actionHtml = "";
@@ -1393,9 +1414,10 @@ function renderEmployeeCard(u, loggedInStaff) {
     actionHtml = `<div class="kanban-card-notes">Due ${fmtDeadline(u.kanban_deadline)}</div>`;
   }
 
+  const proj = projectFor(u);
   const teamLeaderLine =
-    stage === "Team Leaders (TL)" && u.team_leader
-      ? `<div class="kanban-card-notes">Team Leader: ${u.team_leader}</div>`
+    stage === "Project Manager (PM)"
+      ? `<div class="kanban-card-notes">${proj ? "Project Manager: " + proj.managers.join(", ") : "Project without approver"}</div>`
       : "";
 
   return `

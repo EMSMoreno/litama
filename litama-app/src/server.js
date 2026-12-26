@@ -18,6 +18,23 @@ const {
   AlignmentType,
 } = require("docx");
 
+const PROJECTS = [
+  { name: "easyJet", mode: "office", managers: ["Marta Rosa"] },
+  { name: "Google", mode: "office", managers: ["Basant Mitant"] },
+  { name: "Harley Davidson", mode: "office", managers: ["Pedro Silva"] },
+  { name: "Deutsche Bank", mode: "home", managers: ["Basant Mitant"] },
+  {
+    name: "Disney",
+    mode: "home",
+    managers: ["Felipe Oliveira", "Igor Barroso"],
+  },
+  { name: "Microsoft", mode: "home", managers: ["André Perreira"] },
+  { name: "Cisco", mode: "home", managers: ["Tânia Pinto"] },
+  { name: "Vueling", mode: "office", managers: ["Martin Erbes"] },
+  { name: "Accor", mode: "home", managers: ["Gregory Torres"] },
+  { name: "Chubb", mode: "office", managers: ["Elisabete Morais"] },
+];
+
 const PORT = 4756; // arbitrary local port for the App A <-> extension bridge
 
 // --- demo-only connectivity mock state (real network detection is a post-demo phase) ---
@@ -138,6 +155,8 @@ function startServer() {
   });
 
   app.get("/api/status", (req, res) => res.json(appState));
+
+  app.get("/api/projects", (req, res) => res.json(PROJECTS));
 
   app.post("/api/connectivity", (req, res) => {
     // demo-only toggle, simulates going offline/online
